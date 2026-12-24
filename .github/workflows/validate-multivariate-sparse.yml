@@ -1,0 +1,44 @@
+name: Validate multivariate sparse output
+
+on:
+  push:
+    branches: [ci/multivariate-sparse-formats]
+
+permissions:
+  contents: read
+
+env:
+  OPENBLAS_NUM_THREADS: 1
+  OMP_NUM_THREADS: 1
+  NUMBA_NUM_THREADS: 2
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9cab4143c8991b97cc9657c2340ea373cc20f5d3
+          persist-credentials: false
+      - run: test "$(git rev-parse HEAD)" = '9cab4143c8991b97cc9657c2340ea373cc20f5d3'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install '.[tests]'
+      - run: python -m pytest -q --pyargs pyts
+
+  lint-and-types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9cab4143c8991b97cc9657c2340ea373cc20f5d3
+          persist-credentials: false
+      - run: test "$(git rev-parse HEAD)" = '9cab4143c8991b97cc9657c2340ea373cc20f5d3'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install '.[linting,typing,tests]'
+      - run: ruff check pyts
+      - run: ruff format --check pyts
+      - run: pyrefly check --python-interpreter-path "$(which python)"
