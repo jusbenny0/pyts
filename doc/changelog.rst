@@ -7,6 +7,10 @@ Change Log
 Version 0.15.0
 --------------
 
+- Fix :class:`pyts.multivariate.transformation.MultivariateTransformer`
+  raising an error when a per-feature transformer returned a SciPy sparse
+  format other than CSR matrices (by Adam Beneš).
+
 - Fix predictions and class probabilities from
   :class:`pyts.classification.KNeighborsClassifier` with
   ``metric='dtw_multiscale'`` or ``metric='dtw_fast'`` when passing the same

@@ -7,7 +7,8 @@ import re
 
 import numpy as np
 import pytest
-from scipy.sparse import csr_matrix
+from scipy.sparse import csc_matrix, csr_array, csr_matrix
+from sklearn.preprocessing import FunctionTransformer
 
 from pyts.classification import SAXVSM
 from pyts.image import RecurrencePlot
@@ -181,6 +182,25 @@ def test_actual_results_with_flatten():
         )
     arr_desired = np.concatenate(arr_desired, axis=1)
     np.testing.assert_allclose(arr_actual, arr_desired, atol=1e-5, rtol=0.0)
+
+
+@pytest.mark.parametrize('sparse_format', [csc_matrix, csr_array])
+@pytest.mark.parametrize('mixed', [False, True])
+def test_sparse_output_formats(sparse_format, mixed):
+    """Sparse output works both alone and alongside dense output."""
+    data = np.arange(12).reshape(2, 2, 3)
+    sparse_transformer = FunctionTransformer(sparse_format)
+    estimators = (
+        [sparse_transformer, FunctionTransformer()] if mixed else sparse_transformer
+    )
+
+    result = MultivariateTransformer(estimators, flatten=mixed).fit_transform(data)
+    if mixed:
+        assert isinstance(result, np.ndarray)
+    else:
+        assert isinstance(result, csr_matrix)
+        result = result.toarray()
+    np.testing.assert_array_equal(result, data.reshape(2, 6))
 
 
 def test_shared_estimator_instance_is_cloned():
